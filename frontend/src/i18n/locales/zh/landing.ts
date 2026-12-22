@@ -12,102 +12,50 @@ export default {
     switchToDark: '切换到深色模式',
     dashboard: '控制台',
     login: '登录',
-    getStarted: '立即开始',
+    index: '首页',
+    getStarted: '开始使用',
     goToDashboard: '进入控制台',
-    // 新增：面向用户的价值主张
-    heroSubtitle: '一个密钥，畅用多个 AI 模型',
-    heroDescription: '无需管理多个订阅账号，一站式接入 Claude、GPT、Gemini 等主流 AI 服务',
-    tags: {
-      subscriptionToApi: '订阅转 API',
-      stickySession: '会话保持',
-      realtimeBilling: '按量计费'
+    guide: '接入教程',
+    showcase: '功能介绍',
+    previous: '上一页',
+    next: '下一页',
+    allModels: '全部模型',
+    endpoint: '接口地址',
+    copyEndpoint: '复制接口地址',
+    copyContact: '复制联系方式',
+    gateway: {
+      label: 'API 接入',
+      title: '一个接口，',
+      highlight: '连接多种模型',
+      description: '用同一个 API 地址接入 Gemini、GPT 和 Claude，\n在熟悉的工具里对话、编程和创作。',
+      guide: 'API 接入教程',
+      step1: '登录后打开「API 密钥」，选择模型所在的分组并创建密钥。',
+      step2: '在兼容 OpenAI 接口的客户端中，将 Base URL 设为下方地址。',
+      step3: '填入密钥，选择分组支持的模型，发送一条消息测试连接。'
     },
-    // 用户痛点区块
-    painPoints: {
-      title: '你是否也遇到这些问题？',
-      items: {
-        expensive: {
-          title: '订阅费用高',
-          desc: '每个 AI 服务都要单独订阅，每月支出越来越多'
-        },
-        complex: {
-          title: '多账号难管理',
-          desc: '不同平台的账号、密钥分散各处，管理起来很麻烦'
-        },
-        unstable: {
-          title: '服务不稳定',
-          desc: '单一账号容易触发限制，影响正常使用'
-        },
-        noControl: {
-          title: '用量无法控制',
-          desc: '不知道钱花在哪了，也无法限制团队成员的使用'
-        }
-      }
+    directory: {
+      title: '选对模型，',
+      highlight: '看清每笔费用',
+      description: '在模型广场按平台和分组筛选模型，\n对比输入、输出和缓存的价格。',
+      action: '浏览模型'
     },
-    // 解决方案区块
-    solutions: {
-      title: '我们帮你解决',
-      subtitle: '简单三步，开始省心使用 AI'
+    usage: {
+      label: '用量查询',
+      title: '一把密钥，',
+      highlight: '查清每笔用量',
+      description: '按日期查看 API 请求次数和 Token 消耗，\n了解每个模型的实际费用。',
+      action: '查询用量',
+      guide: '密钥用量查询'
     },
-    features: {
-      unifiedGateway: '一键接入',
-      unifiedGatewayDesc: '获取一个 API 密钥，即可调用所有已接入的 AI 模型，无需分别申请。',
-      multiAccount: '稳定可靠',
-      multiAccountDesc: '智能调度多个上游账号，自动切换和负载均衡，告别频繁报错。',
-      balanceQuota: '用多少付多少',
-      balanceQuotaDesc: '按实际使用量计费，支持设置配额上限，团队用量一目了然。'
-    },
-    // 优势对比
-    comparison: {
-      title: '为什么选择我们？',
-      headers: {
-        feature: '对比项',
-        official: '官方订阅',
-        us: '本平台'
-      },
-      items: {
-        pricing: {
-          feature: '付费方式',
-          official: '固定月费，用不完也付',
-          us: '按量付费，用多少付多少'
-        },
-        models: {
-          feature: '模型选择',
-          official: '单一服务商',
-          us: '多模型随意切换'
-        },
-        management: {
-          feature: '账号管理',
-          official: '每个服务单独管理',
-          us: '统一密钥，一站管理'
-        },
-        stability: {
-          feature: '服务稳定性',
-          official: '单账号易触发限制',
-          us: '多账号池，自动切换'
-        },
-        control: {
-          feature: '用量控制',
-          official: '无法限制',
-          us: '可设配额、查明细'
-        }
-      }
-    },
-    providers: {
-      title: '已支持的 AI 模型',
-      description: '一个 API，多种选择',
-      supported: '已支持',
-      soon: '即将推出',
-      claude: 'Claude',
-      gemini: 'Gemini',
-      antigravity: 'Antigravity',
-      more: '更多'
-    },
-    // CTA 区块
-    cta: {
-      title: '准备好开始了吗？',
-      description: '注册即可获得免费试用额度，体验一站式 AI 服务',
-      button: '免费注册'
+    images: {
+      title: '多条提示词，',
+      highlight: '一次批量生图',
+      description: '把多条提示词放进同一个任务，\n生成后预览图片，批量下载结果。',
+      action: '开始生图',
+      guide: '批量生图指南',
+      step1: '准备一把已启用的 API 密钥，所属 Gemini 分组需要开通批量生图。',
+      step2: '打开「批量生图」，新建任务，选择密钥和模型，然后输入多条提示词。',
+      step3: '提交后可在任务列表查看进度。任务完成后，打开详情预览或下载图片。'
     },
     footer: {
       allRightsReserved: '保留所有权利。'

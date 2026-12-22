@@ -12,102 +12,50 @@ export default {
     switchToDark: 'Switch to Dark Mode',
     dashboard: 'Dashboard',
     login: 'Login',
-    getStarted: 'Get Started',
-    goToDashboard: 'Go to Dashboard',
-    // User-focused value proposition
-    heroSubtitle: 'One Key, All AI Models',
-    heroDescription: 'No need to manage multiple subscriptions. Access Claude, GPT, Gemini and more with a single API key',
-    tags: {
-      subscriptionToApi: 'Subscription to API',
-      stickySession: 'Session Persistence',
-      realtimeBilling: 'Pay As You Go'
+    index: 'Home',
+    getStarted: 'Get started',
+    goToDashboard: 'Dashboard',
+    guide: 'Setup guide',
+    showcase: 'Features',
+    previous: 'Previous slide',
+    next: 'Next slide',
+    allModels: 'All models',
+    endpoint: 'API endpoint',
+    copyEndpoint: 'Copy API endpoint',
+    copyContact: 'Copy contact information',
+    gateway: {
+      label: 'API access',
+      title: 'One API,',
+      highlight: 'many models',
+      description: 'Use one URL for Gemini, GPT and Claude.\nChat, code and create in familiar tools.',
+      guide: 'API setup guide',
+      step1: 'Sign in and open API Keys. Select the group for your model and create a key.',
+      step2: 'In an OpenAI-compatible client, set the base URL to the address below.',
+      step3: 'Enter your key, choose a model available in your group and send a test message.'
     },
-    // Pain points section
-    painPoints: {
-      title: 'Sound Familiar?',
-      items: {
-        expensive: {
-          title: 'High Subscription Costs',
-          desc: 'Paying for multiple AI subscriptions that add up every month'
-        },
-        complex: {
-          title: 'Account Chaos',
-          desc: 'Managing scattered accounts and API keys across different platforms'
-        },
-        unstable: {
-          title: 'Service Interruptions',
-          desc: 'Single accounts hitting rate limits and disrupting your workflow'
-        },
-        noControl: {
-          title: 'No Usage Control',
-          desc: "Can't track where your money goes or limit team member usage"
-        }
-      }
+    directory: {
+      title: 'Find a model,',
+      highlight: 'see its rates',
+      description: 'Filter models by platform and group.\nCompare input, output and cache prices.',
+      action: 'View models'
     },
-    // Solutions section
-    solutions: {
-      title: 'We Solve These Problems',
-      subtitle: 'Three simple steps to stress-free AI access'
+    usage: {
+      label: 'Key usage',
+      title: 'Track usage',
+      highlight: 'by API key',
+      description: 'See requests and token counts by date.\nCheck how much each model costs you.',
+      action: 'Check usage',
+      guide: 'API key usage'
     },
-    features: {
-      unifiedGateway: 'One-Click Access',
-      unifiedGatewayDesc: 'Get a single API key to call all connected AI models. No separate applications needed.',
-      multiAccount: 'Always Reliable',
-      multiAccountDesc: 'Smart routing across multiple upstream accounts with automatic failover. Say goodbye to errors.',
-      balanceQuota: 'Pay What You Use',
-      balanceQuotaDesc: 'Usage-based billing with quota limits. Full visibility into team consumption.'
-    },
-    // Comparison section
-    comparison: {
-      title: 'Why Choose Us?',
-      headers: {
-        feature: 'Comparison',
-        official: 'Official Subscriptions',
-        us: 'Our Platform'
-      },
-      items: {
-        pricing: {
-          feature: 'Pricing',
-          official: 'Fixed monthly fee, pay even if unused',
-          us: 'Pay only for what you use'
-        },
-        models: {
-          feature: 'Model Selection',
-          official: 'Single provider only',
-          us: 'Switch between models freely'
-        },
-        management: {
-          feature: 'Account Management',
-          official: 'Manage each service separately',
-          us: 'Unified key, one dashboard'
-        },
-        stability: {
-          feature: 'Stability',
-          official: 'Single account rate limits',
-          us: 'Multi-account pool, auto-failover'
-        },
-        control: {
-          feature: 'Usage Control',
-          official: 'Not available',
-          us: 'Quotas & detailed analytics'
-        }
-      }
-    },
-    providers: {
-      title: 'Supported AI Models',
-      description: 'One API, Multiple Choices',
-      supported: 'Supported',
-      soon: 'Soon',
-      claude: 'Claude',
-      gemini: 'Gemini',
-      antigravity: 'Antigravity',
-      more: 'More'
-    },
-    // CTA section
-    cta: {
-      title: 'Ready to Get Started?',
-      description: 'Sign up now and get free trial credits to experience seamless AI access',
-      button: 'Sign Up Free'
+    images: {
+      title: 'Many prompts,',
+      highlight: 'one batch',
+      description: 'Submit multiple prompts in one job.\nPreview the images and download them together.',
+      action: 'New batch',
+      guide: 'Batch image guide',
+      step1: 'Use an active API key in a Gemini group with batch image generation enabled.',
+      step2: 'Open Batch Images and create a job. Choose your key and model, then enter your prompts.',
+      step3: 'Submit the job and track its progress. Once it finishes, open the job to preview or download the images.'
     },
     footer: {
       allRightsReserved: 'All rights reserved.'

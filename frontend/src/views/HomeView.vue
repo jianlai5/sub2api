@@ -93,410 +93,171 @@
   <!-- Default Home Page -->
   <div
     v-else
-    class="relative flex min-h-screen flex-col overflow-hidden bg-gradient-to-br from-gray-50 via-primary-50/30 to-gray-100 dark:from-dark-950 dark:via-dark-900 dark:to-dark-950"
+    class="landing"
+    data-testid="default-home"
+    :data-character="character"
+    @keydown.esc="closeMenu"
   >
-    <!-- Background Decorations -->
-    <div class="pointer-events-none absolute inset-0 overflow-hidden">
-      <div
-        class="absolute -right-40 -top-40 h-96 w-96 rounded-full bg-primary-400/20 blur-3xl"
-      ></div>
-      <div
-        class="absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-primary-500/15 blur-3xl"
-      ></div>
-      <div
-        class="absolute left-1/3 top-1/4 h-72 w-72 rounded-full bg-primary-300/10 blur-3xl"
-      ></div>
-      <div
-        class="absolute bottom-1/4 right-1/4 h-64 w-64 rounded-full bg-primary-400/10 blur-3xl"
-      ></div>
-      <div
-        class="absolute inset-0 bg-[linear-gradient(rgba(20,184,166,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(20,184,166,0.03)_1px,transparent_1px)] bg-[size:64px_64px]"
-      ></div>
-    </div>
-
-    <!-- Header -->
-    <header class="relative z-20 px-6 py-4">
-      <nav class="mx-auto flex max-w-6xl items-center justify-between">
-        <!-- Logo -->
-        <div class="flex items-center">
-          <div class="h-10 w-10 overflow-hidden rounded-xl shadow-md">
-            <img :src="siteLogo || '/logo.svg'" alt="Logo" class="h-full w-full object-contain" />
-          </div>
-        </div>
-
-        <!-- Nav Actions -->
-        <div class="flex items-center gap-3">
-          <!-- Language Switcher -->
-          <LocaleSwitcher />
-
-          <!-- Doc Link -->
-          <a
-            v-if="docUrl"
-            :href="docUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="rounded-lg p-2 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:text-dark-400 dark:hover:bg-dark-800 dark:hover:text-white"
-            :title="t('home.viewDocs')"
-          >
-            <Icon name="book" size="md" />
+    <header ref="header">
+      <div class="frame masthead">
+        <router-link class="brand" to="/home" :title="siteName" @click="menuOpen = false">
+          <img :src="siteLogo || '/logo.svg'" alt="" />
+          <strong class="truncate">{{ siteName }}</strong>
+        </router-link>
+        <button
+          ref="toggle"
+          type="button"
+          class="menu-toggle"
+          :aria-label="t('common.toggleMenu')"
+          aria-controls="home-nav"
+          :aria-expanded="menuOpen"
+          @click="menuOpen = !menuOpen"
+        >
+          <Icon :name="menuOpen ? 'x' : 'menu'" size="lg" />
+        </button>
+        <nav id="home-nav" :class="{ open: menuOpen }">
+          <router-link to="/home" aria-current="page" @click="menuOpen = false">{{ t('home.index') }}</router-link>
+          <router-link v-if="showModelPlazaEntry" to="/model-plaza">{{ t('nav.modelPlaza') }}</router-link>
+          <router-link v-else to="/key-usage">{{ t('home.usage.label') }}</router-link>
+          <router-link to="/batch-image">{{ t('nav.batchImage') }}</router-link>
+          <a v-if="docUrl" :href="docUrl" target="_blank" rel="noopener noreferrer" @click="menuOpen = false">
+            {{ t('home.guide') }}
           </a>
-
-          <!-- Model Plaza Link -->
-          <router-link
-            v-if="showModelPlazaEntry"
-            to="/model-plaza"
-            class="inline-flex items-center gap-1.5 rounded-lg p-2 text-sm text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:text-dark-400 dark:hover:bg-dark-800 dark:hover:text-white"
-            :title="t('nav.modelPlaza')"
-          >
-            <Icon name="grid" size="md" />
-            <span class="hidden sm:inline">{{ t('nav.modelPlaza') }}</span>
-          </router-link>
-
-          <!-- Theme Toggle -->
+          <button v-else type="button" @click="openGuide('gateway')">{{ t('home.guide') }}</button>
           <button
-            @click="toggleTheme"
-            class="rounded-lg p-2 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:text-dark-400 dark:hover:bg-dark-800 dark:hover:text-white"
-            :title="isDark ? t('home.switchToLight') : t('home.switchToDark')"
+            v-if="contactInfo"
+            type="button"
+            class="contact"
+            :title="t('home.copyContact')"
+            @click="copyContact(contactInfo)"
           >
-            <Icon v-if="isDark" name="sun" size="md" />
-            <Icon v-else name="moon" size="md" />
+            <Icon name="users" size="sm" />
+            <span class="truncate">{{ contactInfo }}</span>
           </button>
-
-          <!-- Login / Dashboard Button -->
-          <router-link
-            v-if="isAuthenticated"
-            :to="dashboardPath"
-            class="inline-flex items-center gap-1.5 rounded-full bg-gray-900 py-1 pl-1 pr-2.5 transition-colors hover:bg-gray-800 dark:bg-gray-800 dark:hover:bg-gray-700"
-          >
-            <span
-              class="flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-primary-400 to-primary-600 text-[10px] font-semibold text-white"
+          <div class="tools">
+            <LocaleSwitcher />
+            <button
+              type="button"
+              class="theme-switch"
+              :title="isDark ? t('home.switchToLight') : t('home.switchToDark')"
+              @click="toggleTheme"
             >
-              {{ userInitial }}
-            </span>
-            <span class="text-xs font-medium text-white">{{ t('home.dashboard') }}</span>
-            <svg
-              class="h-3 w-3 text-gray-400"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25"
-              />
-            </svg>
-          </router-link>
-          <router-link
-            v-else
-            to="/login"
-            class="inline-flex items-center rounded-full bg-gray-900 px-3 py-1 text-xs font-medium text-white transition-colors hover:bg-gray-800 dark:bg-gray-800 dark:hover:bg-gray-700"
-          >
-            {{ t('home.login') }}
-          </router-link>
-        </div>
-      </nav>
+              <Icon :name="isDark ? 'sun' : 'moon'" size="md" />
+            </button>
+          </div>
+        </nav>
+        <router-link :to="isAuthenticated ? dashboardPath : '/login'" class="account">
+          {{ isAuthenticated ? t('home.dashboard') : t('home.login') }}
+          <Icon name="arrowRight" size="sm" class="-rotate-45" :stroke-width="2" />
+        </router-link>
+      </div>
     </header>
 
-    <!-- Main Content -->
-    <main class="relative z-10 flex-1 px-6 py-16">
-      <div class="mx-auto max-w-6xl">
-        <!-- Hero Section - Left/Right Layout -->
-        <div class="mb-12 flex flex-col items-center justify-between gap-12 lg:flex-row lg:gap-16">
-          <!-- Left: Text Content -->
-          <div class="flex-1 text-center lg:text-left">
-            <h1
-              class="mb-4 text-4xl font-bold text-gray-900 dark:text-white md:text-5xl lg:text-6xl"
-            >
-              {{ siteName }}
-            </h1>
-            <p class="mb-8 text-lg text-gray-600 dark:text-dark-300 md:text-xl">
-              {{ siteSubtitle }}
-            </p>
+    <main>
+      <HomeHero
+        v-model="character"
+        :site-name="siteName"
+        :subtitle="customSubtitle"
+        :start-path="startPath"
+        :start-label="isAuthenticated ? t('home.goToDashboard') : t('home.getStarted')"
+        :show-model-plaza="showModelPlazaEntry"
+      >
+        <a v-if="docUrl" :href="docUrl" target="_blank" rel="noopener noreferrer">
+          <Icon name="book" size="md" /> {{ t('home.guide') }}
+        </a>
+        <button v-else type="button" @click="openGuide('gateway')">
+          <Icon name="book" size="md" /> {{ t('home.guide') }}
+        </button>
+      </HomeHero>
 
-            <!-- CTA Button -->
-            <div>
-              <router-link
-                :to="isAuthenticated ? dashboardPath : '/login'"
-                class="btn btn-primary px-8 py-3 text-base shadow-lg shadow-primary-500/30"
-              >
-                {{ isAuthenticated ? t('home.goToDashboard') : t('home.getStarted') }}
-                <Icon name="arrowRight" size="md" class="ml-2" :stroke-width="2" />
-              </router-link>
-            </div>
-          </div>
-
-          <!-- Right: Terminal Animation -->
-          <div class="flex flex-1 justify-center lg:justify-end">
-            <div class="terminal-container">
-              <div class="terminal-window">
-                <!-- Window header -->
-                <div class="terminal-header">
-                  <div class="terminal-buttons">
-                    <span class="btn-close"></span>
-                    <span class="btn-minimize"></span>
-                    <span class="btn-maximize"></span>
-                  </div>
-                  <span class="terminal-title">terminal</span>
-                </div>
-                <!-- Terminal content -->
-                <div class="terminal-body">
-                  <div class="code-line line-1">
-                    <span class="code-prompt">$</span>
-                    <span class="code-cmd">curl</span>
-                    <span class="code-flag">-X POST</span>
-                    <span class="code-url">/v1/messages</span>
-                  </div>
-                  <div class="code-line line-2">
-                    <span class="code-comment"># Routing to upstream...</span>
-                  </div>
-                  <div class="code-line line-3">
-                    <span class="code-success">200 OK</span>
-                    <span class="code-response">{ "content": "Hello!" }</span>
-                  </div>
-                  <div class="code-line line-4">
-                    <span class="code-prompt">$</span>
-                    <span class="cursor"></span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Feature Tags - Centered -->
-        <div class="mb-12 flex flex-wrap items-center justify-center gap-4 md:gap-6">
-          <div
-            class="inline-flex items-center gap-2.5 rounded-full border border-gray-200/50 bg-white/80 px-5 py-2.5 shadow-sm backdrop-blur-sm dark:border-dark-700/50 dark:bg-dark-800/80"
-          >
-            <Icon name="swap" size="sm" class="text-primary-500" />
-            <span class="text-sm font-medium text-gray-700 dark:text-dark-200">{{
-              t('home.tags.subscriptionToApi')
-            }}</span>
-          </div>
-          <div
-            class="inline-flex items-center gap-2.5 rounded-full border border-gray-200/50 bg-white/80 px-5 py-2.5 shadow-sm backdrop-blur-sm dark:border-dark-700/50 dark:bg-dark-800/80"
-          >
-            <Icon name="shield" size="sm" class="text-primary-500" />
-            <span class="text-sm font-medium text-gray-700 dark:text-dark-200">{{
-              t('home.tags.stickySession')
-            }}</span>
-          </div>
-          <div
-            class="inline-flex items-center gap-2.5 rounded-full border border-gray-200/50 bg-white/80 px-5 py-2.5 shadow-sm backdrop-blur-sm dark:border-dark-700/50 dark:bg-dark-800/80"
-          >
-            <Icon name="chart" size="sm" class="text-primary-500" />
-            <span class="text-sm font-medium text-gray-700 dark:text-dark-200">{{
-              t('home.tags.realtimeBilling')
-            }}</span>
-          </div>
-        </div>
-
-        <!-- Features Grid -->
-        <div class="mb-12 grid gap-6 md:grid-cols-3">
-          <!-- Feature 1: Unified Gateway -->
-          <div
-            class="group rounded-2xl border border-gray-200/50 bg-white/60 p-6 backdrop-blur-sm transition-all duration-300 hover:shadow-xl hover:shadow-primary-500/10 dark:border-dark-700/50 dark:bg-dark-800/60"
-          >
-            <div
-              class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 shadow-lg shadow-blue-500/30 transition-transform group-hover:scale-110"
-            >
-              <Icon name="server" size="lg" class="text-white" />
-            </div>
-            <h3 class="mb-2 text-lg font-semibold text-gray-900 dark:text-white">
-              {{ t('home.features.unifiedGateway') }}
-            </h3>
-            <p class="text-sm leading-relaxed text-gray-600 dark:text-dark-400">
-              {{ t('home.features.unifiedGatewayDesc') }}
-            </p>
-          </div>
-
-          <!-- Feature 2: Account Pool -->
-          <div
-            class="group rounded-2xl border border-gray-200/50 bg-white/60 p-6 backdrop-blur-sm transition-all duration-300 hover:shadow-xl hover:shadow-primary-500/10 dark:border-dark-700/50 dark:bg-dark-800/60"
-          >
-            <div
-              class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 shadow-lg shadow-primary-500/30 transition-transform group-hover:scale-110"
-            >
-              <svg
-                class="h-6 w-6 text-white"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                stroke-width="1.5"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"
-                />
-              </svg>
-            </div>
-            <h3 class="mb-2 text-lg font-semibold text-gray-900 dark:text-white">
-              {{ t('home.features.multiAccount') }}
-            </h3>
-            <p class="text-sm leading-relaxed text-gray-600 dark:text-dark-400">
-              {{ t('home.features.multiAccountDesc') }}
-            </p>
-          </div>
-
-          <!-- Feature 3: Billing & Quota -->
-          <div
-            class="group rounded-2xl border border-gray-200/50 bg-white/60 p-6 backdrop-blur-sm transition-all duration-300 hover:shadow-xl hover:shadow-primary-500/10 dark:border-dark-700/50 dark:bg-dark-800/60"
-          >
-            <div
-              class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500 to-purple-600 shadow-lg shadow-purple-500/30 transition-transform group-hover:scale-110"
-            >
-              <svg
-                class="h-6 w-6 text-white"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                stroke-width="1.5"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z"
-                />
-              </svg>
-            </div>
-            <h3 class="mb-2 text-lg font-semibold text-gray-900 dark:text-white">
-              {{ t('home.features.balanceQuota') }}
-            </h3>
-            <p class="text-sm leading-relaxed text-gray-600 dark:text-dark-400">
-              {{ t('home.features.balanceQuotaDesc') }}
-            </p>
-          </div>
-        </div>
-
-        <!-- Supported Providers -->
-        <div class="mb-8 text-center">
-          <h2 class="mb-3 text-2xl font-bold text-gray-900 dark:text-white">
-            {{ t('home.providers.title') }}
-          </h2>
-          <p class="text-sm text-gray-600 dark:text-dark-400">
-            {{ t('home.providers.description') }}
-          </p>
-        </div>
-
-        <div class="mb-16 flex flex-wrap items-center justify-center gap-4">
-          <!-- Claude - Supported -->
-          <div
-            class="flex items-center gap-2 rounded-xl border border-primary-200 bg-white/60 px-5 py-3 ring-1 ring-primary-500/20 backdrop-blur-sm dark:border-primary-800 dark:bg-dark-800/60"
-          >
-            <div
-              class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-orange-400 to-orange-500"
-            >
-              <span class="text-xs font-bold text-white">C</span>
-            </div>
-            <span class="text-sm font-medium text-gray-700 dark:text-dark-200">{{ t('home.providers.claude') }}</span>
-            <span
-              class="rounded bg-primary-100 px-1.5 py-0.5 text-[10px] font-medium text-primary-600 dark:bg-primary-900/30 dark:text-primary-400"
-              >{{ t('home.providers.supported') }}</span
-            >
-          </div>
-          <!-- GPT - Supported -->
-          <div
-            class="flex items-center gap-2 rounded-xl border border-primary-200 bg-white/60 px-5 py-3 ring-1 ring-primary-500/20 backdrop-blur-sm dark:border-primary-800 dark:bg-dark-800/60"
-          >
-            <div
-              class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-green-500 to-green-600"
-            >
-              <span class="text-xs font-bold text-white">G</span>
-            </div>
-            <span class="text-sm font-medium text-gray-700 dark:text-dark-200">GPT</span>
-            <span
-              class="rounded bg-primary-100 px-1.5 py-0.5 text-[10px] font-medium text-primary-600 dark:bg-primary-900/30 dark:text-primary-400"
-              >{{ t('home.providers.supported') }}</span
-            >
-          </div>
-          <!-- Gemini - Supported -->
-          <div
-            class="flex items-center gap-2 rounded-xl border border-primary-200 bg-white/60 px-5 py-3 ring-1 ring-primary-500/20 backdrop-blur-sm dark:border-primary-800 dark:bg-dark-800/60"
-          >
-            <div
-              class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-blue-600"
-            >
-              <span class="text-xs font-bold text-white">G</span>
-            </div>
-            <span class="text-sm font-medium text-gray-700 dark:text-dark-200">{{ t('home.providers.gemini') }}</span>
-            <span
-              class="rounded bg-primary-100 px-1.5 py-0.5 text-[10px] font-medium text-primary-600 dark:bg-primary-900/30 dark:text-primary-400"
-              >{{ t('home.providers.supported') }}</span
-            >
-          </div>
-          <!-- Antigravity - Supported -->
-          <div
-            class="flex items-center gap-2 rounded-xl border border-primary-200 bg-white/60 px-5 py-3 ring-1 ring-primary-500/20 backdrop-blur-sm dark:border-primary-800 dark:bg-dark-800/60"
-          >
-            <div
-              class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-rose-500 to-pink-600"
-            >
-              <span class="text-xs font-bold text-white">A</span>
-            </div>
-            <span class="text-sm font-medium text-gray-700 dark:text-dark-200">{{ t('home.providers.antigravity') }}</span>
-            <span
-              class="rounded bg-primary-100 px-1.5 py-0.5 text-[10px] font-medium text-primary-600 dark:bg-primary-900/30 dark:text-primary-400"
-              >{{ t('home.providers.supported') }}</span
-            >
-          </div>
-          <!-- More - Coming Soon -->
-          <div
-            class="flex items-center gap-2 rounded-xl border border-gray-200/50 bg-white/40 px-5 py-3 opacity-60 backdrop-blur-sm dark:border-dark-700/50 dark:bg-dark-800/40"
-          >
-            <div
-              class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-gray-500 to-gray-600"
-            >
-              <span class="text-xs font-bold text-white">+</span>
-            </div>
-            <span class="text-sm font-medium text-gray-700 dark:text-dark-200">{{ t('home.providers.more') }}</span>
-            <span
-              class="rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-gray-500 dark:bg-dark-700 dark:text-dark-400"
-              >{{ t('home.providers.soon') }}</span
-            >
-          </div>
-        </div>
+      <div class="models">
+        <router-link class="frame line-up" :to="showModelPlazaEntry ? '/model-plaza' : '/keys'">
+          <span v-for="provider in providers" :key="provider.id" :class="provider.id">
+            <PlatformIcon :platform="provider.id" />{{ provider.name }}
+          </span>
+          <span class="more">
+            {{ showModelPlazaEntry ? t('home.allModels') : t('nav.apiKeys') }}
+            <Icon name="arrowRight" size="sm" class="-rotate-45" />
+          </span>
+        </router-link>
       </div>
+
+      <section class="frame access">
+        <div class="endpoint">
+          <h2>{{ t('home.endpoint') }} <span>BASE URL</span></h2>
+          <button type="button" :title="t('home.copyEndpoint')" @click="copyEndpoint(endpoint)">
+            <code>{{ endpoint }}</code>
+            <Icon :name="copied ? 'check' : 'copy'" size="sm" />
+            {{ copied ? t('common.copied') : t('common.copy') }}
+          </button>
+        </div>
+        <div class="links">
+          <a v-if="docUrl" :href="docUrl" target="_blank" rel="noopener noreferrer">
+            {{ t('home.gateway.guide') }} <Icon name="arrowRight" size="sm" class="-rotate-45" />
+          </a>
+          <button v-else type="button" @click="openGuide('gateway')">
+            {{ t('home.gateway.guide') }} <Icon name="arrowRight" size="sm" class="-rotate-45" />
+          </button>
+          <button type="button" @click="openGuide('images')">
+            {{ t('home.images.guide') }} <Icon name="arrowRight" size="sm" class="-rotate-45" />
+          </button>
+          <router-link to="/key-usage">
+            {{ t('home.usage.guide') }} <Icon name="arrowRight" size="sm" class="-rotate-45" />
+          </router-link>
+        </div>
+      </section>
     </main>
 
-    <!-- Footer -->
-    <footer class="relative z-10 border-t border-gray-200/50 px-6 py-8 dark:border-dark-800/50">
-      <div
-        class="mx-auto flex max-w-6xl flex-col items-center justify-center gap-4 text-center sm:flex-row sm:text-left"
-      >
-        <p class="text-sm text-gray-500 dark:text-dark-400">
-          &copy; {{ currentYear }} {{ siteName }}. {{ t('home.footer.allRightsReserved') }}
-        </p>
-        <div class="flex items-center gap-4">
-          <a
-            v-if="docUrl"
-            :href="docUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-sm text-gray-500 transition-colors hover:text-gray-700 dark:text-dark-400 dark:hover:text-white"
-          >
-            {{ t('home.docs') }}
-          </a>
-          <a
-            :href="githubUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-sm text-gray-500 transition-colors hover:text-gray-700 dark:text-dark-400 dark:hover:text-white"
-          >
-            GitHub
-          </a>
-        </div>
-      </div>
+    <footer class="frame">
+      <small class="truncate">&copy; {{ currentYear }} {{ siteName }}</small>
+      <button v-if="contactInfo" class="truncate" type="button" :title="t('home.copyContact')" @click="copyContact(contactInfo)">
+        {{ contactInfo }}
+      </button>
+      <a :href="githubUrl" target="_blank" rel="noopener noreferrer">GitHub</a>
     </footer>
+
+    <BaseDialog
+      :show="!!guide"
+      :title="guide ? t(`home.${guide}.guide`) : ''"
+      close-on-click-outside
+      @close="guide = null"
+    >
+      <ol v-if="guide" class="list-decimal space-y-4 pl-5 text-sm leading-relaxed">
+        <li>{{ t(`home.${guide}.step1`) }}</li>
+        <li>
+          {{ t(`home.${guide}.step2`) }}
+          <button
+            v-if="guide === 'gateway'"
+            type="button"
+            class="mt-2 flex w-full items-center justify-between gap-2 rounded-lg bg-gray-100 p-3 text-left dark:bg-dark-700"
+            :title="t('home.copyEndpoint')"
+            @click="copyEndpoint(endpoint)"
+          >
+            <code class="break-all">{{ endpoint }}</code>
+            <Icon :name="copied ? 'check' : 'copy'" size="sm" class="shrink-0" />
+          </button>
+        </li>
+        <li>{{ t(`home.${guide}.step3`) }}</li>
+      </ol>
+      <template #footer>
+        <router-link class="btn btn-primary" :to="guide === 'gateway' ? '/keys' : '/batch-image'">
+          {{ guide === 'gateway' ? t('nav.apiKeys') : t('nav.batchImage') }}
+          <Icon name="arrowRight" size="sm" />
+        </router-link>
+      </template>
+    </BaseDialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import { onClickOutside } from '@vueuse/core'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore, useAppStore } from '@/stores'
+import HomeHero from '@/components/home/HomeHero.vue'
+import BaseDialog from '@/components/common/BaseDialog.vue'
+import PlatformIcon from '@/components/common/PlatformIcon.vue'
+import { useClipboard } from '@/composables/useClipboard'
 import LocaleSwitcher from '@/components/common/LocaleSwitcher.vue'
 import Icon from '@/components/icons/Icon.vue'
 import { sanitizeUrl } from '@/utils/url'
@@ -511,6 +272,11 @@ const appStore = useAppStore()
 const siteName = computed(() => appStore.cachedPublicSettings?.site_name || appStore.siteName || 'Sub2API')
 const siteLogo = computed(() => sanitizeUrl(appStore.cachedPublicSettings?.site_logo || appStore.siteLogo || '', { allowRelative: true, allowDataUrl: true }))
 const siteSubtitle = computed(() => appStore.cachedPublicSettings?.site_subtitle || 'AI API Gateway Platform')
+// The backend sends this default even when no custom subtitle has been set.
+const customSubtitle = computed(() => {
+  const subtitle = appStore.cachedPublicSettings?.site_subtitle?.trim()
+  return subtitle === 'Subscription to API Conversion Platform' ? '' : subtitle
+})
 const docUrl = computed(() => sanitizeUrl(appStore.cachedPublicSettings?.doc_url || appStore.docUrl || ''))
 const homeContent = computed(() => appStore.cachedPublicSettings?.home_content || '')
 const hasHomeContent = computed(() => homeContent.value.trim().length > 0)
@@ -539,11 +305,45 @@ const showModelPlazaEntry = computed(
 )
 const isAdmin = computed(() => authStore.isAdmin)
 const dashboardPath = computed(() => isAdmin.value ? '/admin/dashboard' : '/dashboard')
-const userInitial = computed(() => {
-  const user = authStore.user
-  if (!user || !user.email) return ''
-  return user.email.charAt(0).toUpperCase()
+
+const character = ref('gemini')
+const header = ref<HTMLElement>()
+const toggle = ref<HTMLButtonElement>()
+const menuOpen = ref(false)
+const guide = ref<'gateway' | 'images' | null>(null)
+const { copyToClipboard: copyEndpoint, copied } = useClipboard()
+const { copyToClipboard: copyContact } = useClipboard()
+const contactInfo = computed(() => (appStore.cachedPublicSettings?.contact_info || appStore.contactInfo || '').trim())
+const endpoint = computed(() => {
+  const configured = appStore.cachedPublicSettings?.api_base_url || appStore.apiBaseUrl
+  const base = (configured?.trim() || window.location.origin).replace(/\/+$/, '')
+  return base.endsWith('/v1') ? base : `${base}/v1`
 })
+const startPath = computed(() => {
+  if (isAuthenticated.value) return dashboardPath.value
+  return appStore.cachedPublicSettings?.registration_enabled ? '/register' : '/login'
+})
+
+const providers = [
+  { id: 'openai', name: 'OpenAI' },
+  { id: 'anthropic', name: 'Claude' },
+  { id: 'deepseek', name: 'deepseek' },
+  { id: 'gemini', name: 'Gemini' },
+  { id: 'grok', name: 'Grok' }
+] as const
+
+function closeMenu() {
+  if (!menuOpen.value) return
+  menuOpen.value = false
+  toggle.value?.focus()
+}
+
+onClickOutside(header, () => { menuOpen.value = false })
+
+function openGuide(topic: 'gateway' | 'images') {
+  closeMenu()
+  guide.value = topic
+}
 
 // Current year for footer
 const currentYear = computed(() => new Date().getFullYear())
@@ -581,164 +381,216 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* Terminal Container */
-.terminal-container {
-  position: relative;
-  display: inline-block;
+.landing {
+  --frame: min(84vw, 1380px);
+  --accent: #215be5;
+  --solid: #215be5;
+  --surface: #fff;
+  --wash: #f7faff;
+  --tint: #eff4fb;
+  --ink: #101b30;
+  --muted: #506078;
+  --logos: #445166;
+  --edge: #ccd6e6;
+  --line: #dce5f1;
+  min-height: 100dvh;
+  font-family: Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--ink);
+  background: var(--surface);
 }
-
-/* Terminal Window */
-.terminal-window {
-  width: 420px;
-  background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
-  border-radius: 14px;
-  box-shadow:
-    0 25px 50px -12px rgba(0, 0, 0, 0.4),
-    0 0 0 1px rgba(255, 255, 255, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  overflow: hidden;
-  transform: perspective(1000px) rotateX(2deg) rotateY(-2deg);
-  transition: transform 0.3s ease;
+.landing[data-character="claude"] { --solid: #b5441c; --accent: #b5441c; }
+.landing[data-character="gpt"] { --solid: #d71d49; --accent: #d71d49; }
+.dark .landing {
+  --accent: #87b0ff;
+  --surface: #0c1424;
+  --wash: #121f36;
+  --tint: #1d2c46;
+  --ink: #f1f6ff;
+  --muted: #b6c6de;
+  --logos: #c3cfe1;
+  --edge: #475875;
+  --line: #293b55;
 }
+.dark .landing[data-character="claude"] { --accent: #ff9b74; }
+.dark .landing[data-character="gpt"] { --accent: #ff89a4; }
 
-.terminal-window:hover {
-  transform: perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(-4px);
-}
-
-/* Terminal Header */
-.terminal-header {
+.frame { width: var(--frame); margin-inline: auto; }
+header { position: relative; z-index: 2; border-bottom: 1px solid var(--line); }
+.masthead, .brand, nav, .account, .contact, .tools, .line-up, .line-up span,
+.endpoint button, .links > *, footer {
   display: flex;
   align-items: center;
-  padding: 12px 16px;
-  background: rgba(30, 41, 59, 0.8);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
-
-.terminal-buttons {
-  display: flex;
-  gap: 8px;
-}
-
-.terminal-buttons span {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-}
-
-.btn-close {
-  background: #ef4444;
-}
-.btn-minimize {
-  background: #eab308;
-}
-.btn-maximize {
-  background: #22c55e;
-}
-
-.terminal-title {
+.masthead { height: 80px; gap: 18px; font-size: 15px; }
+.brand { min-width: 0; max-width: 25%; gap: 9px; font-size: 24px; letter-spacing: -.035em; }
+.brand img { width: 44px; height: 44px; object-fit: contain; flex: none; }
+.brand strong { font-weight: 900; }
+.menu-toggle { display: none; }
+nav {
   flex: 1;
-  text-align: center;
-  font-size: 12px;
-  font-family: ui-monospace, monospace;
-  color: #64748b;
-  margin-right: 52px;
+  min-width: min-content;
+  gap: clamp(16px, 3vw, 56px);
+  height: 100%;
+  margin-left: clamp(12px, 5vw, 116px);
+  white-space: nowrap;
 }
-
-/* Terminal Body */
-.terminal-body {
-  padding: 20px 24px;
-  font-family: ui-monospace, 'Fira Code', monospace;
-  font-size: 14px;
-  line-height: 2;
-}
-
-.code-line {
+nav > a, nav > button { flex-shrink: 0; }
+nav [aria-current] {
   display: flex;
+  position: relative;
+  height: 100%;
   align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  opacity: 0;
-  animation: line-appear 0.5s ease forwards;
+  font-weight: 700;
+  color: var(--accent);
 }
+nav [aria-current]::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: currentColor;
+}
+nav > :is(a, button):hover, .theme-switch:hover, .menu-toggle:hover, footer :is(a, button):hover,
+.links > :hover, .line-up:hover .more { color: var(--accent); }
+.contact {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  gap: 7px;
+  justify-content: flex-end;
+  color: var(--muted);
+  font-size: 14px;
+}
+.contact svg { flex-shrink: 0; }
+.tools { gap: 6px; margin-left: auto; color: var(--muted); }
+.contact + .tools { margin-left: -1vw; }
+@media (min-width: 921px) and (max-width: 1250px) {
+  nav { gap: 2vw; margin-left: 12px; }
+  .brand { max-width: 20%; }
+}
+.theme-switch, .menu-toggle { padding: 7px; }
+.account {
+  gap: 10px;
+  flex: none;
+  padding: 10px 21px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--surface);
+  background: var(--ink);
+}
+.account:hover { background: var(--solid); color: white; }
 
-.line-1 {
-  animation-delay: 0.3s;
-}
-.line-2 {
-  animation-delay: 1s;
-}
-.line-3 {
-  animation-delay: 1.8s;
-}
-.line-4 {
-  animation-delay: 2.5s;
-}
-
-@keyframes line-appear {
-  from {
-    opacity: 0;
-    transform: translateY(5px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.code-prompt {
-  color: #22c55e;
-  font-weight: bold;
-}
-.code-cmd {
-  color: #38bdf8;
-}
-.code-flag {
-  color: #a78bfa;
-}
-.code-url {
-  color: #14b8a6;
-}
-.code-comment {
-  color: #64748b;
-  font-style: italic;
-}
-.code-success {
-  color: #22c55e;
-  background: rgba(34, 197, 94, 0.15);
-  padding: 2px 8px;
-  border-radius: 4px;
+.models { border-block: 1px solid var(--line); }
+.line-up {
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 112px;
+  color: var(--logos);
+  font-size: clamp(20px, 1.8vw, 27px);
   font-weight: 600;
+  letter-spacing: -.045em;
 }
-.code-response {
-  color: #fbbf24;
+.line-up span { gap: .27em; white-space: nowrap; }
+.line-up span:not(.more) svg { width: 1.22em; height: 1.22em; }
+.anthropic { font-family: Georgia, serif; }
+.deepseek, .gemini { font-weight: 400; }
+.deepseek { font-size: 1.1em; }
+.line-up .more {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 400;
+  gap: 7px;
+  letter-spacing: normal;
 }
+.access {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 10%;
+  padding: 62px 0;
+}
+.endpoint h2 { font-size: 24px; font-weight: 700; }
+.endpoint h2 span { margin-left: 10px; font-size: 12px; letter-spacing: .13em; color: var(--muted); }
+.endpoint button {
+  width: 100%;
+  gap: 10px;
+  padding: 18px;
+  margin-top: 18px;
+  border-radius: 9px;
+  background: var(--wash);
+  font-size: 14px;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.endpoint button:hover { background: var(--tint); }
+.endpoint code { margin-right: auto; color: var(--ink); text-align: left; overflow-wrap: anywhere; white-space: normal; }
+.endpoint svg { flex: none; }
+.links > * { width: 100%; justify-content: space-between; padding: 14px 0; font-size: 15px; }
+.links > * + *, footer { border-top: 1px solid var(--line); }
+footer { gap: 20px; padding: 22px 0; color: var(--muted); font-size: 13px; }
+footer small { margin-right: auto; font-size: inherit; flex: none; max-width: 55%; }
 
-/* Blinking Cursor */
-.cursor {
-  display: inline-block;
-  width: 8px;
-  height: 16px;
-  background: #22c55e;
-  animation: blink 1s step-end infinite;
+@media (max-width: 1150px) {
+  .landing { --frame: 90vw; }
+  .masthead { height: 70px; gap: 12px; }
+  .access { gap: 6%; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
 }
-
-@keyframes blink {
-  0%,
-  50% {
-    opacity: 1;
+@media (max-width: 920px) {
+  .masthead { height: 64px; }
+  .brand { max-width: 55%; font-size: 21px; }
+  .brand img { width: 38px; height: 38px; }
+  .account { margin-left: auto; padding: 8px 16px; }
+  .menu-toggle { display: block; order: 1; }
+  nav {
+    display: none;
+    position: absolute;
+    inset: 100% 0 auto;
+    padding: 10px 5vw 14px;
+    margin: 0;
+    height: auto;
+    min-width: 0;
+    max-height: calc(100dvh - 65px);
+    overflow-y: auto;
+    background: var(--surface);
+    box-shadow: 0 14px 26px #101b3014;
   }
-  51%,
-  100% {
-    opacity: 0;
+  nav.open { display: block; }
+  nav > :is(a, button), .tools {
+    display: flex;
+    align-items: center;
+    height: 49px;
+    width: 100%;
+    border-top: 1px solid var(--line);
   }
+  nav [aria-current] { height: 49px; }
+  nav [aria-current]::after { display: none; }
+  .contact { width: 100%; justify-content: flex-start; }
+  .tools :deep(.absolute) { bottom: 100%; margin-bottom: 4px; }
+  .tools, .contact + .tools { justify-content: flex-end; margin: 0; }
+  .line-up { min-height: 90px; font-size: 18px; }
 }
-
-/* Dark mode adjustments */
-:deep(.dark) .terminal-window {
-  box-shadow:
-    0 25px 50px -12px rgba(0, 0, 0, 0.6),
-    0 0 0 1px rgba(20, 184, 166, 0.2),
-    0 0 40px rgba(20, 184, 166, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+@media (max-width: 720px) {
+  .landing { --frame: min(89vw, 540px); }
+  .line-up {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    justify-items: center;
+    gap: 22px 6px;
+    padding: 25px 0;
+    font-size: min(4.1vw, 22px);
+  }
+  .line-up .more { font-size: min(3.4vw, 14px); gap: 3px; }
+  .access { display: block; padding: 32px 0; }
+  .endpoint h2 { font-size: 21px; }
+  .endpoint button { padding: 14px 12px; font-size: 13px; gap: 6px; }
+  .links { margin-top: 20px; }
+  footer { gap: 12px; }
+}
+@media (max-width: 370px) {
+  .masthead { gap: 6px; }
+  .brand { gap: 6px; font-size: 18px; }
+  .account { padding-inline: 12px; }
 }
 </style>
